@@ -1,0 +1,6 @@
+{
+  "name": "ai",
+  "version": "1.0.0",
+  "description": "AI助手相关云对象",
+  "main": "index.obj.js"
+}

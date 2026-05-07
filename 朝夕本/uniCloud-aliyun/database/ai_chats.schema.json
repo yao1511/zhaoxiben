@@ -1,0 +1,27 @@
+{
+  "bsonType": "object",
+  "required": ["userId"],
+  "permission": {
+    "read": "doc.userId == auth.uid",
+    "create": "auth.uid != null",
+    "update": "doc.userId == auth.uid",
+    "delete": "doc.userId == auth.uid"
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，使用userId作为主键"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "用户ID，关联uni-id"
+    },
+    "messages": {
+      "bsonType": "array",
+      "description": "聊天记录数组，最多保存10条（5轮对话）"
+    },
+    "updateTime": {
+      "bsonType": "timestamp",
+      "description": "更新时间"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+# ===================================
+# 日记应用 - 生产环境配置文件
+# 路径: /opt/diary/config/application.yml
+# 说明: 此文件用于覆盖 JAR 包内的默认配置
+# ===================================
+
+server:
+  port: 8080
+
+spring:
+  # 数据库配置
+  datasource:
+    url: jdbc:postgresql://localhost:5432/diary_db
+    username: postgres
+    password: '123456'
+    driver-class-name: org.postgresql.Driver
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+
+  # Redis 配置（如需要）
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+# MyBatis Plus 配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+# JWT 配置
+jwt:
+  secret: your-secret-key-here-change-in-production
+  expiration: 2592000000
+
+# AI 服务配置（FastAPI 服务地址）
+ai:
+  service:
+    url: http://localhost:8000
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.diary: DEBUG
+  file:
+    name: /opt/diary/logs/app.log
+    max-size: 10MB
+    max-history: 7

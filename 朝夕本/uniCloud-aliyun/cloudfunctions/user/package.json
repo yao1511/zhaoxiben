@@ -1,0 +1,6 @@
+{
+  "name": "user",
+  "version": "1.0.0",
+  "description": "用户相关云对象",
+  "main": "index.obj.js"
+}

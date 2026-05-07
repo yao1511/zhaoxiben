@@ -1,0 +1,88 @@
+{
+  "bsonType": "object",
+  "required": ["userId", "content", "createTime"],
+  "permission": {
+    "read": "doc.userId == auth.uid",
+    "create": "auth.uid != null",
+    "update": "doc.userId == auth.uid",
+    "delete": "doc.userId == auth.uid"
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "用户ID，关联uni-id"
+    },
+    "content": {
+      "bsonType": "string",
+      "description": "日记内容"
+    },
+    "weather": {
+      "bsonType": "string",
+      "description": "天气：sunny/cloudy/rainy/snowy/windy"
+    },
+    "mood": {
+      "bsonType": "string",
+      "description": "心情：happy/calm/sad/energetic/thoughtful"
+    },
+    "images": {
+      "bsonType": "array",
+      "description": "图片URL数组"
+    },
+    "voiceUrl": {
+      "bsonType": "string",
+      "description": "语音URL"
+    },
+    "tags": {
+      "bsonType": "array",
+      "description": "标签数组"
+    },
+    "wordCount": {
+      "bsonType": "int",
+      "description": "字数统计"
+    },
+    "isPublic": {
+      "bsonType": "bool",
+      "description": "是否公开分享"
+    },
+    "shareCode": {
+      "bsonType": "string",
+      "description": "分享码"
+    },
+    "createTime": {
+      "bsonType": "timestamp",
+      "description": "创建时间"
+    },
+    "updateTime": {
+      "bsonType": "timestamp",
+      "description": "更新时间"
+    },
+    "deleteTime": {
+      "bsonType": "timestamp",
+      "description": "软删除时间"
+    }
+  },
+  "index": [
+    {
+      "name": "idx_userId",
+      "key": {
+        "userId": 1
+      }
+    },
+    {
+      "name": "idx_createTime",
+      "key": {
+        "createTime": -1
+      }
+    },
+    {
+      "name": "idx_userId_createTime",
+      "key": {
+        "userId": 1,
+        "createTime": -1
+      }
+    }
+  ]
+}

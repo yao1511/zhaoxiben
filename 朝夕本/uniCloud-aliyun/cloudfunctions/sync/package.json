@@ -1,0 +1,6 @@
+{
+  "name": "sync",
+  "version": "1.0.0",
+  "description": "多端同步相关云对象",
+  "main": "index.obj.js"
+}

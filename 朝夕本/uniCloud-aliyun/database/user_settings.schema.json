@@ -1,0 +1,47 @@
+{
+  "bsonType": "object",
+  "required": ["userId"],
+  "permission": {
+    "read": "doc.userId == auth.uid",
+    "create": "auth.uid != null",
+    "update": "doc.userId == auth.uid",
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，使用userId作为主键"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "用户ID，关联uni-id"
+    },
+    "dailyReminder": {
+      "bsonType": "bool",
+      "description": "每日提醒"
+    },
+    "reminderTime": {
+      "bsonType": "string",
+      "description": "提醒时间"
+    },
+    "privacyMode": {
+      "bsonType": "bool",
+      "description": "隐私模式"
+    },
+    "autoSyncPhoto": {
+      "bsonType": "bool",
+      "description": "自动同步照片"
+    },
+    "autoBackup": {
+      "bsonType": "bool",
+      "description": "自动备份"
+    },
+    "lastSyncTime": {
+      "bsonType": "timestamp",
+      "description": "最后同步时间"
+    },
+    "updateTime": {
+      "bsonType": "timestamp",
+      "description": "更新时间"
+    }
+  }
+}

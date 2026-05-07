@@ -1,0 +1,39 @@
+{
+  "bsonType": "object",
+  "required": ["userId"],
+  "permission": {
+    "read": "doc.userId == auth.uid",
+    "create": "auth.uid != null",
+    "update": "doc.userId == auth.uid",
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，使用userId作为主键"
+    },
+    "userId": {
+      "bsonType": "string",
+      "description": "用户ID，关联uni-id"
+    },
+    "streakDays": {
+      "bsonType": "int",
+      "description": "连续记录天数"
+    },
+    "totalDiaries": {
+      "bsonType": "int",
+      "description": "日记总数"
+    },
+    "totalWords": {
+      "bsonType": "int",
+      "description": "总字数"
+    },
+    "lastDiaryDate": {
+      "bsonType": "string",
+      "description": "最后写日记日期"
+    },
+    "updateTime": {
+      "bsonType": "timestamp",
+      "description": "更新时间"
+    }
+  }
+}

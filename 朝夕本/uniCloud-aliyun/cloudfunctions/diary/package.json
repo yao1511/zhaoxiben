@@ -1,0 +1,6 @@
+{
+  "name": "diary",
+  "version": "1.0.0",
+  "description": "日记相关云对象",
+  "main": "index.obj.js"
+}

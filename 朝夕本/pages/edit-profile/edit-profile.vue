@@ -127,6 +127,7 @@
 
 <script>
 import api from '@/utils/api.js'
+import { BASE_URL } from '@/utils/config.js'
 
 export default {
 	data() {
@@ -156,9 +157,8 @@ export default {
 				if (res.code === 0 && res.data) {
 					const user = res.data
 					// 处理头像URL，确保是完整路径
-					const baseUrl = 'http://47.113.230.30:8080'
 					if (user.avatar) {
-						this.avatar = user.avatar.startsWith('http') ? user.avatar : baseUrl + user.avatar
+						this.avatar = user.avatar.startsWith('http') ? user.avatar : BASE_URL + user.avatar
 					} else {
 						this.avatar = ''
 					}
@@ -204,26 +204,31 @@ export default {
 				uni.showLoading({ title: '上传中...' })
 				const token = uni.getStorageSync('token')
 				
+				console.log('开始上传头像...')
+				console.log('上传地址:', BASE_URL + '/api/file/upload')
+				console.log('Token:', token ? '已获取' : '未获取')
+				
 				uni.uploadFile({
-					url: 'http://47.113.230.30:8080/api/file/upload',
+					url: BASE_URL + '/api/file/upload',
 					filePath: filePath,
 					name: 'file',
 					header: {
 						'Authorization': token ? `Bearer ${token}` : ''
 					},
 					success: (res) => {
+						console.log('上传响应:', res)
 						const data = JSON.parse(res.data)
 						if (data.code === 0) {
 							// 拼接完整URL
-							const baseUrl = 'http://47.113.230.30:8080'
 							const url = data.data.url
-							this.avatar = url.startsWith('http') ? url : baseUrl + url
+							this.avatar = url.startsWith('http') ? url : BASE_URL + url
 							console.log('头像URL:', this.avatar)
 							uni.showToast({
 								title: '上传成功',
 								icon: 'success'
 							})
 						} else {
+							console.error('上传失败:', data.message)
 							uni.showToast({
 								title: data.message || '上传失败',
 								icon: 'none'
@@ -233,7 +238,7 @@ export default {
 					fail: (err) => {
 						console.error('上传失败:', err)
 						uni.showToast({
-							title: '上传失败',
+							title: '上传失败: ' + (err.errMsg || '网络错误'),
 							icon: 'none'
 						})
 					},
@@ -263,13 +268,21 @@ export default {
 				this.isLoading = true
 				uni.showLoading({ title: '保存中...' })
 				
+				// 处理头像URL，保存时只保存相对路径
+				let avatarPath = this.avatar
+				if (avatarPath && avatarPath.startsWith(BASE_URL)) {
+					avatarPath = avatarPath.replace(BASE_URL, '')
+				}
+				
 				const data = {
 					nickname: this.nickname.trim(),
-					avatar: this.avatar,
+					avatar: avatarPath,
 					signature: this.bio.trim(),
 					gender: this.genderIndex,
 					birthday: this.birthday
 				}
+				
+				console.log('保存用户资料:', data)
 				
 				const res = await api.updateUserInfo(data)
 				if (res.code === 0) {

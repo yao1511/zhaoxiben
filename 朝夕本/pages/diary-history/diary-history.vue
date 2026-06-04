@@ -159,7 +159,7 @@ export default {
 		getFullImageUrl(url) {
 			if (!url) return ''
 			if (url.startsWith('http')) return url
-			return 'http://47.113.230.30:8080' + url
+			return 'https://zhaoxiben.top' + url
 		},
 
 		// 刷新数据

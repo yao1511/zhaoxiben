@@ -5,15 +5,10 @@
 		<!-- TopAppBar -->
 		<view class="top-bar">
 			<view class="top-bar-left">
-				<text class="page-title">AI 助手</text>
+				<text class="page-title">{{ aiConfig.name }}</text>
 			</view>
-			<view class="top-bar-right">
-				<image 
-					class="avatar" 
-					:src="userAvatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face'"
-					mode="aspectFill"
-					@click="goToProfile"
-				></image>
+			<view class="top-bar-right" @click="showAiSettings">
+				<text class="settings-icon">⚙️</text>
 			</view>
 		</view>
 
@@ -37,8 +32,25 @@
 				:id="'msg-' + index"
 				:class="['message', msg.type === 'user' ? 'user-message' : 'ai-message']"
 			>
-				<view class="avatar-container" :class="msg.type === 'user' ? 'user-avatar' : 'ai-avatar'">
-					<text class="avatar-icon">{{ msg.type === 'user' ? '👤' : '🤖' }}</text>
+				<view 
+					class="avatar-container" 
+					:class="msg.type === 'user' ? 'user-avatar' : 'ai-avatar'"
+					@click="msg.type === 'user' ? goToProfile() : showAiSettings()"
+				>
+					<image 
+						v-if="msg.type === 'user' && userAvatar"
+						class="avatar-img" 
+						:src="userAvatar" 
+						mode="aspectFill"
+					></image>
+					<text v-else-if="msg.type === 'user'" class="avatar-icon">👤</text>
+					<image 
+						v-else-if="msg.type === 'ai' && aiConfig.avatar"
+						class="avatar-img" 
+						:src="aiConfig.avatar" 
+						mode="aspectFill"
+					></image>
+					<text v-else class="avatar-icon">🤖</text>
 				</view>
 				<view class="message-content" :class="msg.type === 'user' ? 'user-content' : 'ai-content'">
 					<text class="message-text" :class="{ 'loading-text': msg.isLoading, 'error-text': msg.isError }">
@@ -85,6 +97,7 @@
 <script>
 import TabBar from '@/components/tab-bar/tab-bar.vue'
 import api from '@/utils/api.js'
+import { BASE_URL } from '@/utils/config.js'
 
 export default {
 	components: {
@@ -98,6 +111,11 @@ export default {
 			scrollIntoView: '',
 			shouldAutoScroll: true,
 			userAvatar: '',
+			aiConfig: {
+				name: '时光伴侣',
+				avatar: ''
+			},
+			showSettingsModal: false,
 			messages: [
 				{
 					type: 'ai',
@@ -108,16 +126,19 @@ export default {
 		}
 	},
 	onLoad() {
-		// 获取状态栏高度
-		const systemInfo = uni.getSystemInfoSync()
-		this.statusBarHeight = systemInfo.statusBarHeight || 0
+			// 获取状态栏高度
+			const systemInfo = uni.getSystemInfoSync()
+			this.statusBarHeight = systemInfo.statusBarHeight || 0
 
-		// 加载聊天历史
-		this.loadChatHistory()
-		
-		// 加载用户信息
-		this.loadUserInfo()
-	},
+			// 加载聊天历史
+			this.loadChatHistory()
+			
+			// 加载用户信息
+			this.loadUserInfo()
+			
+			// 加载AI配置
+			this.loadAiConfig()
+		},
 	methods: {
 		goToProfile() {
 			uni.navigateTo({
@@ -136,10 +157,9 @@ export default {
 				const res = await api.getUserInfo()
 				if (res.code === 0 && res.data) {
 					// 处理头像URL，确保是完整路径
-					const baseUrl = 'http://47.113.230.30:8080'
 					let avatar = res.data.avatar
 					if (avatar && !avatar.startsWith('http')) {
-						avatar = baseUrl + avatar
+						avatar = BASE_URL + avatar
 					}
 					this.userAvatar = avatar
 					
@@ -150,6 +170,111 @@ export default {
 			} catch (e) {
 				console.error('加载用户信息失败:', e)
 			}
+		},
+		
+		// 加载AI配置
+		loadAiConfig() {
+			const savedConfig = uni.getStorageSync('aiConfig')
+			if (savedConfig) {
+				this.aiConfig = { ...this.aiConfig, ...savedConfig }
+			}
+		},
+		
+		// 显示AI设置弹窗
+		showAiSettings() {
+			const items = ['修改AI名称', '修改AI头像']
+			uni.showActionSheet({
+				itemList: items,
+				success: (res) => {
+					if (res.tapIndex === 0) {
+						// 修改名称
+						uni.showModal({
+							title: '设置AI名称',
+							editable: true,
+							placeholderText: '输入AI名称',
+							content: this.aiConfig.name,
+							success: (modalRes) => {
+								if (modalRes.confirm && modalRes.content) {
+									this.aiConfig.name = modalRes.content
+									this.saveAiConfig()
+									uni.showToast({
+										title: '名称已保存',
+										icon: 'success'
+									})
+								}
+							}
+						})
+					} else if (res.tapIndex === 1) {
+						// 修改头像
+						this.chooseAiAvatar()
+					}
+				}
+			})
+		},
+		
+		// 选择AI头像
+		chooseAiAvatar() {
+			uni.chooseImage({
+				count: 1,
+				sizeType: ['compressed'],
+				sourceType: ['album', 'camera'],
+				success: (res) => {
+					const tempFilePath = res.tempFilePaths[0]
+					this.uploadAiAvatar(tempFilePath)
+				}
+			})
+		},
+		
+		// 上传AI头像
+		async uploadAiAvatar(filePath) {
+			try {
+				uni.showLoading({ title: '上传中...' })
+				const token = uni.getStorageSync('token')
+				
+				uni.uploadFile({
+					url: BASE_URL + '/api/file/upload',
+					filePath: filePath,
+					name: 'file',
+					header: {
+						'Authorization': token ? `Bearer ${token}` : ''
+					},
+					success: (res) => {
+						const data = JSON.parse(res.data)
+						if (data.code === 0) {
+							const url = data.data.url
+							this.aiConfig.avatar = url.startsWith('http') ? url : BASE_URL + url
+							this.saveAiConfig()
+							uni.showToast({
+								title: '头像已更新',
+								icon: 'success'
+							})
+						} else {
+							uni.showToast({
+								title: data.message || '上传失败',
+								icon: 'none'
+							})
+						}
+					},
+					fail: (err) => {
+						console.error('上传失败:', err)
+						uni.showToast({
+							title: '上传失败',
+							icon: 'none'
+						})
+					},
+					complete: () => {
+						uni.hideLoading()
+					}
+				})
+			} catch (e) {
+				console.error('上传头像失败:', e)
+				uni.hideLoading()
+			}
+		},
+		
+		// 保存AI配置
+		saveAiConfig() {
+			uni.setStorageSync('aiConfig', this.aiConfig)
 		},
 
 		async loadChatHistory() {
@@ -451,6 +576,17 @@ export default {
 
 .avatar-icon {
 	font-size: 36rpx;
+}
+
+.avatar-img {
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+}
+
+.settings-icon {
+	font-size: 40rpx;
+	padding: 10rpx;
 }
 
 .message-content {

@@ -23,13 +23,13 @@ class RAGService:
             await self.vector_store.create_diary_embeddings_table(use_vector_type=vector_available)
 
             if vector_available:
-                print("✅ RAG Service initialized with pgvector")
+                print("[OK] RAG Service initialized with pgvector")
             else:
-                print("⚠️  RAG Service initialized without pgvector (using fallback)")
+                print("[WARN] RAG Service initialized without pgvector (using fallback)")
 
             self.vector_available = vector_available
         except Exception as e:
-            print(f"❌ RAG Service initialization failed: {e}")
+            print(f"[ERROR] RAG Service initialization failed: {e}")
             self.vector_available = False
     
     async def index_diary(

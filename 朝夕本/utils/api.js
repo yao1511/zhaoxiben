@@ -1,6 +1,5 @@
-// API 基础配置
-// const BASE_URL = 'http://localhost:8080' // 开发环境
-const BASE_URL = 'http://47.113.230.30:8080' // 生产环境
+// API 基础配置 - 从 config.js 导入
+import { BASE_URL } from './config.js'
 
 // 获取完整的图片 URL
 export const getFullImageUrl = (url) => {

@@ -26,11 +26,11 @@ class VectorStoreService:
         conn = await self._get_connection()
         try:
             await conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
-            print("✅ Vector extension initialized")
+            print("[OK] Vector extension initialized")
             return True
         except Exception as e:
-            print(f"⚠️  Vector extension not available: {e}")
-            print("💡 请先在 PostgreSQL 中安装 pgvector:")
+            print(f"[WARN] Vector extension not available: {e}")
+            print("[INFO] Please install pgvector in PostgreSQL first:")
             print("   1. Windows: https://github.com/pgvector/pgvector#windows")
             print("   2. 或执行: CREATE EXTENSION vector;")
             return False

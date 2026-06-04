@@ -6,6 +6,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -177,5 +178,20 @@ public class RedisUtil {
      */
     public static String getDiaryListPattern(String userId) {
         return String.format("diary:list:%s:*", userId);
+    }
+
+    /**
+     * 清除所有日记相关缓存（用于调试或数据修复）
+     */
+    public void clearAllDiaryCache() {
+        try {
+            Set<String> keys = redisTemplate.keys("diary:*");
+            if (keys != null && !keys.isEmpty()) {
+                redisTemplate.delete(keys);
+                log.info("清除所有日记缓存 {} 条", keys.size());
+            }
+        } catch (Exception e) {
+            log.error("清除所有日记缓存失败", e);
+        }
     }
 }

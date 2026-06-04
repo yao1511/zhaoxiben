@@ -1,7 +1,16 @@
+import sys
+import io
+
+# 设置控制台编码为 UTF-8（解决 Windows emoji 打印问题）
+if sys.platform == "win32":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
+# 触发同步
 from app.core.config import settings
 from app.core.database import engine, Base
 from app.api.routes import router

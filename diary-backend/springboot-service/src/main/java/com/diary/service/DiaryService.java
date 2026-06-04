@@ -124,12 +124,15 @@ public class DiaryService {
             log.warn("日记不存在 - diaryId: {}", id);
             return null;
         }
-        log.info("日记找到 - diaryUserId: {}, requestUserId: {}", diary.getUserId(), userId);
+        log.info("日记找到 - diaryUserId: {}, requestUserId: {}, images: {}", 
+                diary.getUserId(), userId, diary.getImages());
         if (!diary.getUserId().equals(userId)) {
             log.warn("用户无权访问该日记 - diaryUserId: {}, requestUserId: {}", diary.getUserId(), userId);
             return null;
         }
-        return convertToResponse(diary);
+        DiaryResponse response = convertToResponse(diary);
+        log.info("返回响应 - id: {}, images: {}", response.getId(), response.getImages());
+        return response;
     }
 
     /**
@@ -143,7 +146,13 @@ public class DiaryService {
         DiaryListResponse cachedResponse = redisUtil.get(cacheKey);
         if (cachedResponse != null) {
             log.info("从缓存获取日记列表 - userId: {}, page: {}, size: {}", userId, page, size);
-            return cachedResponse;
+            // 验证缓存数据是否包含 images
+            boolean hasEmptyImages = cachedResponse.getList().stream()
+                    .anyMatch(diary -> diary.getImages() == null || diary.getImages().isEmpty());
+            if (!hasEmptyImages) {
+                return cachedResponse;
+            }
+            log.warn("缓存数据缺少 images，重新从数据库获取 - userId: {}", userId);
         }
 
         log.info("从数据库获取日记列表 - userId: {}, page: {}, size: {}", userId, page, size);
@@ -156,6 +165,11 @@ public class DiaryService {
 
         IPage<Diary> diaryPage = diaryMapper.selectPage(pageParam, wrapper);
 
+        // 调试：打印从数据库查出的原始数据
+        diaryPage.getRecords().forEach(diary -> {
+            log.info("数据库查询结果 - id: {}, images: {}", diary.getId(), diary.getImages());
+        });
+
         DiaryListResponse response = new DiaryListResponse();
         response.setList(diaryPage.getRecords().stream()
                 .map(this::convertToResponse)
@@ -166,7 +180,7 @@ public class DiaryService {
 
         // 存入缓存
         redisUtil.set(cacheKey, response, DIARY_LIST_CACHE_TTL);
-        log.info("日记列表已缓存 - key: {}", cacheKey);
+        log.info("日记列表已缓存 - key: {}, 条数: {}", cacheKey, response.getList().size());
 
         return response;
     }
@@ -299,7 +313,29 @@ public class DiaryService {
      */
     private DiaryResponse convertToResponse(Diary diary) {
         DiaryResponse response = new DiaryResponse();
-        BeanUtils.copyProperties(diary, response);
+        
+        // 手动复制字段，避免 BeanUtils 的问题
+        response.setId(diary.getId());
+        response.setContent(diary.getContent());
+        response.setWeather(diary.getWeather());
+        response.setMood(diary.getMood());
+        response.setVoiceUrl(diary.getVoiceUrl());
+        response.setTags(diary.getTags());
+        response.setWordCount(diary.getWordCount());
+        response.setIsPublic(diary.getIsPublic());
+        response.setShareCode(diary.getShareCode());
+        response.setCreateTime(diary.getCreateTime());
+        response.setUpdateTime(diary.getUpdateTime());
+        
+        // 特别处理 images 字段
+        List<String> images = diary.getImages();
+        log.info("转换前 images - id: {}, images: {}, isNull: {}", diary.getId(), images, images == null);
+        if (images != null && !images.isEmpty()) {
+            response.setImages(new java.util.ArrayList<>(images));
+        } else {
+            response.setImages(java.util.Collections.emptyList());
+        }
+        
         log.info("转换日记响应 - id: {}, images: {}", response.getId(), response.getImages());
         return response;
     }

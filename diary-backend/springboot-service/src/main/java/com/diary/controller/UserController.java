@@ -61,16 +61,26 @@ public class UserController {
             String token = authHeader.replace("Bearer ", "");
             String userId = jwtUtil.getUserIdFromToken(token);
             
+            log.info("========== 更新用户信息 ==========");
+            log.info("用户ID: {}", userId);
+            log.info("请求数据 - nickname: {}, avatar: {}, gender: {}, birthday: {}, signature: {}",
+                    request.getNickname(), request.getAvatar(), request.getGender(), 
+                    request.getBirthday(), request.getSignature());
+            
             User user = userService.getUserById(userId);
             if (user == null) {
+                log.warn("用户不存在 - userId: {}", userId);
                 return Result.error("用户不存在");
             }
+            
+            log.info("更新前用户数据 - avatar: {}", user.getAvatar());
             
             // 更新允许修改的字段
             if (request.getNickname() != null) {
                 user.setNickname(request.getNickname());
             }
             if (request.getAvatar() != null) {
+                log.info("更新头像 - 旧值: {}, 新值: {}", user.getAvatar(), request.getAvatar());
                 user.setAvatar(request.getAvatar());
             }
             if (request.getPhone() != null) {
@@ -90,14 +100,22 @@ public class UserController {
             }
             
             boolean success = userService.updateUser(user);
+            log.info("更新结果: {}", success);
+            
             if (success) {
+                // 重新查询确认数据已保存
+                User updatedUser = userService.getUserById(userId);
+                log.info("更新后用户数据 - avatar: {}", updatedUser.getAvatar());
+                
                 Map<String, Object> data = new HashMap<>();
-                data.put("userId", user.getUserId());
-                data.put("nickname", user.getNickname());
-                data.put("avatar", user.getAvatar());
+                data.put("userId", updatedUser.getUserId());
+                data.put("nickname", updatedUser.getNickname());
+                data.put("avatar", updatedUser.getAvatar());
                 data.put("message", "更新成功");
+                log.info("========== 用户信息更新完成 ==========");
                 return Result.success(data);
             } else {
+                log.warn("更新失败 - userId: {}", userId);
                 return Result.error("更新失败");
             }
         } catch (Exception e) {

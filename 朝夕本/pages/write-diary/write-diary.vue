@@ -14,14 +14,6 @@
 				</view>
 			</view>
 			<text class="app-title">朝夕本</text>
-			<view class="top-bar-right">
-				<image 
-					class="avatar" 
-					:src="userAvatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face'"
-					mode="aspectFill"
-					@click="goToProfile"
-				></image>
-			</view>
 		</view>
 
 		<scroll-view class="main-content" scroll-y>
@@ -210,6 +202,7 @@
 </template>
 
 <script>
+import { BASE_URL } from '@/utils/config.js'
 import TabBar from '@/components/tab-bar/tab-bar.vue'
 import api from '@/utils/api.js'
 
@@ -324,7 +317,7 @@ export default {
 				const res = await api.getUserInfo()
 				if (res.code === 0 && res.data) {
 					// 处理头像URL，确保是完整路径
-					const baseUrl = 'http://47.113.230.30:8080'
+				const baseUrl = BASE_URL
 					let avatar = res.data.avatar
 					if (avatar && !avatar.startsWith('http')) {
 						avatar = baseUrl + avatar
@@ -478,7 +471,7 @@ export default {
 				const token = uni.getStorageSync('token')
 				
 				uni.uploadFile({
-					url: 'http://47.113.230.30:8080/api/file/upload',
+					url: BASE_URL + '/api/file/upload',
 					filePath: filePath,
 					name: 'file',
 					header: {
@@ -488,7 +481,7 @@ export default {
 						const data = JSON.parse(res.data)
 						if (data.code === 0) {
 							// 拼接完整URL
-							const baseUrl = 'http://47.113.230.30:8080'
+						const baseUrl = BASE_URL
 							const url = data.data.url
 							const imageUrl = url.startsWith('http') ? url : baseUrl + url
 							

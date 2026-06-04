@@ -43,8 +43,9 @@ class QwenService:
         Returns:
             AI 回复内容
         """
-        print(f"DEBUG: API Key = {self.api_key[:20]}..." if self.api_key else "DEBUG: API Key is empty")
-        print(f"DEBUG: Model = {self.model}")
+        # 不再打印敏感信息
+        if not self.api_key:
+            print("WARNING: QWEN_API_KEY not configured")
         
         if not self.api_key:
             # 如果没有配置 API Key，返回模拟回复
